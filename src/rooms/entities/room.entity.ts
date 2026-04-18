@@ -1,6 +1,13 @@
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { Booking } from "src/bookings/entities/booking.entity";
-import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Booking } from 'src/bookings/entities/booking.entity';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 export enum RoomCategory {
   STANDARD = 'standard',
