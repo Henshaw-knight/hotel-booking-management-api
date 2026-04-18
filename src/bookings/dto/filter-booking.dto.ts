@@ -9,6 +9,11 @@ export class FilterBookingDto extends PaginationDto {
   @IsEnum(BookingStatus)
   status?: BookingStatus;
 
+  @ApiPropertyOptional({ example: '2025-06-01' })
+  @IsOptional()
+  @IsDateString()
+  fromDate?: string;
+
   @ApiPropertyOptional({ example: '2025-12-31' })
   @IsOptional()
   @IsDateString()
