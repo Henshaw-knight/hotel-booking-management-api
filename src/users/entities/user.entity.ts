@@ -8,7 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Exclude } from 'class-transformer';
-import { Booking } from 'src/bookings/entities/booking.entity';
+import { Booking } from '../../bookings/entities/booking.entity';
 
 export enum UserRole {
   ADMIN = 'admin',
@@ -28,7 +28,6 @@ export class User{
   @ApiProperty({ example: 'john@example.com' })
   @Column({ unique: true })
   email: string;
-
 
   @Exclude()
   @Column()

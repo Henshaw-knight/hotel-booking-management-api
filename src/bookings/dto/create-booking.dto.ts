@@ -1,5 +1,13 @@
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from "class-validator";
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsDateString,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Min,
+} from 'class-validator';
 
 export class CreateBookingDto {
   @ApiProperty({ example: 'uuid-of-the-room' })
@@ -13,6 +21,8 @@ export class CreateBookingDto {
   checkInDate: string;
 
   @ApiProperty({ example: '2026-06-17' })
+  @IsDateString()
+  @IsNotEmpty()
   checkOutDate: string;
 
   @ApiPropertyOptional({ example: 2 })

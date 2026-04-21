@@ -19,7 +19,7 @@ import { FilterRoomsDto } from './dto/filter-rooms.dto';
 @Injectable()
 export class RoomsService {
   constructor(
-    @InjectRepository(Room) private roomRepository: Repository<Room>
+    @InjectRepository(Room) private roomRepository: Repository<Room>,
   ) {}
 
   async create(createRoomDto: CreateRoomDto): Promise<Room> {
@@ -28,7 +28,9 @@ export class RoomsService {
     });
 
     if (existing)
-      throw new ConflictException(`Room #{createRoomDto.id} already exists`);
+      throw new ConflictException(
+        `Room #${createRoomDto.roomNumber} already exists`,
+      );
 
     const room = this.roomRepository.create(createRoomDto);
     return this.roomRepository.save(room);
@@ -41,7 +43,7 @@ export class RoomsService {
       category,
       isAvailable,
       minPrice,
-      maxPrice
+      maxPrice,
     } = filterDto;
 
     const skip = (page - 1) * limit;

@@ -25,7 +25,7 @@ export class CreateRoomDto {
   @ApiProperty({ example: 150.01 })
   @IsNumber()
   @IsPositive()
-  PricePerNight: number;
+  pricePerNight: number;
 
   @ApiPropertyOptional({ example: 2 })
   @IsOptional()

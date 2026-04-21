@@ -4,6 +4,9 @@ export class InitialSchema1700000000000 implements MigrationInterface {
   name = 'InitialSchema1700000000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    // uuid-ossp extension enabled for uuid_generate_v4()
+    await queryRunner.query(`CREATE EXTENSION IF NOT EXISTS "uuid-ossp"`);
+
     await queryRunner.query(`
       CREATE TYPE "public"."users_role_enum" AS ENUM('admin', 'user')`);
     await queryRunner.query(`
@@ -70,5 +73,6 @@ export class InitialSchema1700000000000 implements MigrationInterface {
     await queryRunner.query(`DROP TYPE "public"."bookings_status_enum"`);
     await queryRunner.query(`DROP TYPE "public"."rooms_category_enum"`);
     await queryRunner.query(`DROP TYPE "public"."users_role_enum"`);
+    await queryRunner.query(`DROP EXTENSION IF EXISTS "uuid-ossp"`);
   }
 }
