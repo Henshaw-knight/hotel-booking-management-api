@@ -56,11 +56,11 @@ export class BookingsService {
     const conflicting = await this.bookingRepository
       .createQueryBuilder('booking')
       .where('booking.roomId = :roomId', { roomId })
-      .andWhere('booking.status IN (:...statuses', {
+      .andWhere('booking.status IN (:...statuses)', {
         statuses: [BookingStatus.PENDING, BookingStatus.CONFIRMED],
       })
-      .andWhere('booking.checkInDate < :checkOut', { checkOut: checkOutDate })
-      .andWhere('booking.checkOutDate > :checkIn', { checkIn: checkInDate })
+      .andWhere('booking.checkInDate < :checkOut', { checkOut })
+      .andWhere('booking.checkOutDate > :checkIn', { checkIn })
       .getOne();
 
     if (conflicting)
