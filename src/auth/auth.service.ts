@@ -1,6 +1,7 @@
 import {
   ConflictException,
   Injectable,
+  InternalServerErrorException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
@@ -29,7 +30,14 @@ export class AuthService {
       ...registerDto,
       password: hashedPassword,
     });
-    const savedUser = await this.userRepository.save(user);
+    await this.userRepository.save(user);
+    // Fetch fresh from database instead of using the save() return value
+    const savedUser = await this.userRepository.findOne({
+      where: { email: registerDto.email },
+    });
+    if (!savedUser)
+      throw new InternalServerErrorException('User could not be created');
+
     const token = this.generateToken(savedUser);
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
