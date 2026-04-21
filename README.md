@@ -1,98 +1,364 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# 🏨 Hotel Booking Management API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A RESTful API for hotel room booking management built with **NestJS**, **TypeORM**, and **PostgreSQL**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## 📋 Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **JWT Authentication** — Register, login, protected routes
+- **Role-Based Access Control** — `admin` and `user` roles with guard-enforced permissions
+- **Room Management** — Full CRUD for hotel rooms with category, pricing, and amenities
+- **Booking Management** — Create, view, update, and cancel bookings with conflict detection
+- **User Management** — Admin-only full CRUD on users
+- **Query Filtering & Pagination** — Filter by category, price range, availability, status, dates
+- **Swagger UI** — Interactive API docs at `/api/v1/docs`
+- **Global Exception Filter** — Consistent `{ success, statusCode, message }` error responses
+- **Response Transform Interceptor** — All responses wrapped in `{ success, data, timestamp }`
+- **Logging Middleware** — Every request/response logged with method, URL, status, timestamp
+- **TypeORM Migrations** — Schema fully managed via migration files, no synchronize
 
-## Project setup
+---
 
-```bash
-$ npm install
+## 🗂 Project Structure
+
+```
+src/
+├── auth/                        # JWT auth (register, login, strategy)
+│   ├── dto/auth.dto.ts
+│   ├── strategies/jwt.strategy.ts
+│   ├── auth.controller.ts
+│   ├── auth.service.ts
+│   └── auth.module.ts
+│
+├── users/                       # User entity + CRUD (Admin only)
+│   ├── dto/
+│   │   ├── create-user.dto.ts
+│   │   ├── update-user.dto.ts
+│   │   └── filter-users.dto.ts
+│   ├── entities/user.entity.ts
+│   ├── users.controller.ts
+│   ├── users.service.ts
+│   └── users.module.ts
+│
+├── rooms/                       # Room entity + CRUD
+│   ├── dto/
+│   │   ├── create-room.dto.ts
+│   │   ├── update-room.dto.ts
+│   │   └── filter-rooms.dto.ts
+│   ├── entities/room.entity.ts
+│   ├── rooms.controller.ts
+│   ├── rooms.service.ts
+│   └── rooms.module.ts
+│
+├── bookings/                    # Booking entity + CRUD
+│   ├── dto/
+│   │   ├── create-booking.dto.ts
+│   │   ├── update-booking.dto.ts
+│   │   └── filter-bookings.dto.ts
+│   ├── entities/booking.entity.ts
+│   ├── bookings.controller.ts
+│   ├── bookings.service.ts
+│   └── bookings.module.ts
+│
+├── common/
+│   ├── decorators/
+│   │   ├── roles.decorator.ts
+│   │   └── current-user.decorator.ts
+│   ├── dto/
+│   │   └── pagination.dto.ts
+│   ├── filters/
+│   │   └── http-exception.filter.ts
+│   ├── guards/
+│   │   ├── jwt-auth.guard.ts
+│   │   └── roles.guard.ts
+│   ├── interceptors/
+│   │   └── response-transform.interceptor.ts
+│   └── middleware/
+│       └── logging.middleware.ts
+│
+├── database/
+│   ├── data-source.ts
+│   └── migrations/
+│       └── 1700000000000-InitialSchema.ts
+│
+├── app.module.ts
+├── app.controller.ts
+└── main.ts
 ```
 
-## Compile and run the project
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js v18+
+- PostgreSQL 14+
+- npm
+
+### 1. Clone & Install
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+git clone <your-repo-url>
+cd hotel-booking-management-api
+npm install
 ```
 
-## Run tests
+### 2. Configure Environment
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cp .env.example .env
 ```
 
-## Deployment
+Edit `.env` with your database credentials:
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=your_password
+DB_NAME=hotel_booking_db
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+JWT_SECRET=your_super_secret_key
+JWT_EXPIRES_IN=7d
+
+PORT=3000
+NODE_ENV=development
+```
+
+### 3. Create the Database
+
+Connect to PostgreSQL and run:
+
+```sql
+CREATE DATABASE hotel_booking_db;
+```
+
+### 4. Run Migrations
+
+This project uses `synchronize: false` — tables are never auto-created. You must run migrations before starting the app:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run migration:run
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### 5. Start the Server
 
-## Resources
+```bash
+# Development (with hot reload)
+npm run start:dev
 
-Check out a few resources that may come in handy when working with NestJS:
+# Production
+npm run build
+npm run start:prod
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Server starts at: `http://localhost:3000/api/v1`
 
-## Support
+---
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## 📚 API Documentation
 
-## Stay in touch
+Swagger UI is available at:
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```
+http://localhost:3000/api/v1/docs
+```
 
-## License
+All endpoints are documented with request bodies, query params, response schemas, and auth requirements. You can authorize directly in the Swagger UI using the **Authorize** button and pasting your JWT token.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+---
+
+## 🔑 Authentication Flow
+
+```
+POST /api/v1/auth/register   →  Create account, receive JWT immediately
+POST /api/v1/auth/login      →  Login with credentials, receive JWT
+```
+
+Use the returned `accessToken` as a **Bearer token** in the `Authorization` header for all protected endpoints:
+
+```
+Authorization: Bearer <your_token>
+```
+
+> **Note:** The register endpoint returns a token immediately — you do not need to call login separately after registering.
+
+---
+
+## 🛣 API Endpoints
+
+All endpoints are prefixed with `/api/v1`.
+
+### Auth
+
+| Method | Endpoint       | Access | Description                |
+|--------|----------------|--------|----------------------------|
+| POST   | /auth/register | Public | Register new user, get JWT |
+| POST   | /auth/login    | Public | Login, get JWT token       |
+
+### Rooms
+
+| Method | Endpoint   | Access | Description                    |
+|--------|------------|--------|--------------------------------|
+| POST   | /rooms     | Admin  | Create a room                  |
+| GET    | /rooms     | Public | List rooms (filter + paginate) |
+| GET    | /rooms/:id | Public | Get single room                |
+| PATCH  | /rooms/:id | Admin  | Update room details            |
+| DELETE | /rooms/:id | Admin  | Delete a room                  |
+
+**Room Query Filters:** `category`, `isAvailable`, `minPrice`, `maxPrice`, `page`, `limit`
+
+### Bookings
+
+| Method | Endpoint      | Access        | Description                         |
+|--------|---------------|---------------|-------------------------------------|
+| POST   | /bookings     | Authenticated | Create a booking                    |
+| GET    | /bookings     | Authenticated | List bookings (own / all for admin) |
+| GET    | /bookings/:id | Authenticated | Get single booking                  |
+| PATCH  | /bookings/:id | Authenticated | Update booking status               |
+| DELETE | /bookings/:id | Authenticated | Cancel a booking                    |
+
+**Booking Query Filters:** `status`, `fromDate`, `toDate`, `userId` (admin only), `page`, `limit`
+
+### Users (Admin only)
+
+| Method | Endpoint   | Access | Description    |
+|--------|------------|--------|----------------|
+| POST   | /users     | Admin  | Create a user  |
+| GET    | /users     | Admin  | List all users |
+| GET    | /users/:id | Admin  | Get user by ID |
+| PATCH  | /users/:id | Admin  | Update a user  |
+| DELETE | /users/:id | Admin  | Delete a user  |
+
+**User Query Filters:** `name`, `role`, `page`, `limit`
+
+---
+
+## 📦 Response Format
+
+All successful responses are wrapped by the `ResponseTransformInterceptor`:
+
+```json
+{
+  "success": true,
+  "message": "...",
+  "data": { ... },
+  "timestamp": "2026-04-21T10:30:00.000Z"
+}
+```
+
+All error responses are shaped by the `GlobalExceptionFilter`:
+
+```json
+{
+  "success": false,
+  "statusCode": 400,
+  "message": "Descriptive error message",
+  "timestamp": "2026-04-21T10:30:00.000Z",
+  "path": "/api/v1/bookings"
+}
+```
+
+Validation error responses (multiple fields failing at once):
+
+```json
+{
+  "success": false,
+  "statusCode": 400,
+  "message": [
+    "email must be an email",
+    "password must be longer than or equal to 6 characters"
+  ],
+  "timestamp": "2026-04-21T10:30:00.000Z",
+  "path": "/api/v1/auth/register"
+}
+```
+
+Paginated list responses:
+
+```json
+{
+  "success": true,
+  "data": {
+    "data": [ ... ],
+    "total": 42,
+    "page": 1,
+    "limit": 10
+  },
+  "timestamp": "2026-04-21T10:30:00.000Z"
+}
+```
+
+---
+
+## 🏗 Entity Relationships
+
+```
+User (1) ──────────── (Many) Booking
+Room (1) ──────────── (Many) Booking
+```
+
+### User
+`id` (UUID PK), `name`, `email` (unique), `password` (bcrypt hashed), `role` (admin | user), `createdAt`, `updatedAt`
+
+### Room
+`id` (UUID PK), `roomNumber` (unique), `name`, `description`, `category` (standard | deluxe | suite | penthouse), `pricePerNight`, `capacity`, `isAvailable`, `amenities[]`, `createdAt`, `updatedAt`
+
+### Booking
+`id` (UUID PK), `userId` (FK → User), `roomId` (FK → Room), `checkInDate`, `checkOutDate`, `status` (pending | confirmed | cancelled | completed), `totalPrice`, `guestCount`, `specialRequests`, `createdAt`, `updatedAt`
+
+---
+
+## 🔐 Role Permissions Summary
+
+| Action                       | User | Admin |
+|------------------------------|------|-------|
+| Register / Login             | ✅   | ✅    |
+| View rooms                   | ✅   | ✅    |
+| Create / Edit / Delete rooms | ❌   | ✅    |
+| Create booking               | ✅   | ✅    |
+| View own bookings            | ✅   | ✅    |
+| View all bookings            | ❌   | ✅    |
+| Cancel own booking           | ✅   | ✅    |
+| Cancel any booking           | ❌   | ✅    |
+| Manage users                 | ❌   | ✅    |
+
+---
+
+## 🗄 Database Migrations
+
+This project manages all schema changes through TypeORM migration files. `synchronize` is permanently set to `false`.
+
+```bash
+# Run all pending migrations
+npm run migration:run
+
+# Revert the last executed migration
+npm run migration:revert
+
+# Check migration status (which have run, which are pending)
+npm run migration:show
+
+# Generate a new migration based on entity changes
+npm run migration:generate -- src/database/migrations/MigrationName
+```
+
+> **Important:** Always run `npm run migration:run` before starting the app for the first time or after pulling new migration files from the repository.
+
+---
+
+## 🛠 Tech Stack
+
+| Technology       | Purpose                      |
+|------------------|------------------------------|
+| NestJS           | Backend framework            |
+| TypeORM          | ORM + migration management   |
+| PostgreSQL        | Relational database          |
+| JWT + Passport    | Authentication strategy      |
+| bcrypt            | Password hashing             |
+| class-validator   | DTO input validation         |
+| class-transformer | Response serialization       |
+| Swagger/OpenAPI   | API documentation UI         |
+| dotenv            | Environment variable loading |
